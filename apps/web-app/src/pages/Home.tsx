@@ -326,6 +326,17 @@ export function Home(): React.ReactElement {
             </div>
             <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">No skills found</h3>
             <p className="mt-2 text-slate-500 dark:text-slate-400">Try adjusting your search or category filters.</p>
+            {(search !== '' || categoryFilter !== 'all') && (
+              <button
+                onClick={() => {
+                  setSearch('');
+                  setCategoryFilter('all');
+                }}
+                className="mt-5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                Clear filters
+              </button>
+            )}
           </div>
         ) : (
           <VirtuosoGrid
