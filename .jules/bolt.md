@@ -1,0 +1,3 @@
+## 2024-05-19 - Unmemoized Hooks Dependency Triggers Redundant DOM Mutations
+**Learning:** Passing a dynamically generated object (e.g., from `buildHomeMeta(skills.length)`) directly into a custom hook (like `usePageMeta`) that uses it in a `useEffect` dependency array causes the effect to run on *every single render*. In the case of `Home.tsx`, typing in the search box triggered redundant `<meta>` tag updates in the document head on every keystroke because `buildHomeMeta` returned a new object reference each time.
+**Action:** Always memoize configuration objects (using `useMemo`) before passing them to hooks that depend on reference equality to prevent expensive or redundant side-effects (like DOM mutations) on unrelated state changes.

@@ -69,7 +69,8 @@ export function Home(): React.ReactElement {
   const faqItems = getHomeFaqItems();
   const catalogCountLabel = skills.length > 0 ? skills.length.toLocaleString('en-US') : 'installable';
 
-  usePageMeta(buildHomeMeta(skills.length));
+  const pageMeta = useMemo(() => buildHomeMeta(skills.length), [skills.length]);
+  usePageMeta(pageMeta);
 
   const copyInstallCommand = async () => {
     await navigator.clipboard.writeText(installCommand);
