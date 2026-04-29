@@ -60,6 +60,9 @@ export const SkillCard = React.memo(({ skill, starCount }: SkillCardProps) => {
       </Link>
     </div>
   );
+}, (prevProps, nextProps) => {
+  return prevProps.skill.id === nextProps.skill.id &&
+         prevProps.starCount === nextProps.starCount;
 });
 
 SkillCard.displayName = 'SkillCard';

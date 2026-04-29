@@ -13,6 +13,17 @@ interface UseSkillStarsReturn {
   isSaving: boolean;
 }
 
+// ⚡ Bolt Optimization:
+// Use a module-level variable to cache parsed localStorage data.
+// Why: When rendering 100+ SkillCards in the catalog, each calls useSkillStars,
+// which previously triggered JSON.parse(localStorage.getItem) synchronously.
+// Impact: Reduces main-thread blocking time during initial load and filter changes.
+let cachedStars: UserStars | null = null;
+
+export function clearCachedStars() {
+  cachedStars = null;
+}
+
 /**
  * Safely parse localStorage data with error handling
  */
@@ -29,10 +40,18 @@ function parseStoredStars(storageKey: string): UserStars {
 }
 
 function getUserStarsFromStorage(): UserStars {
-  return {
+  if (cachedStars) {
+    // Return a fresh copy to prevent unintended shared-reference mutations across hooks
+    return { ...cachedStars };
+  }
+
+  const freshParse = {
     ...parseStoredStars(LEGACY_STORAGE_KEY),
     ...parseStoredStars(STORAGE_KEY),
   };
+
+  cachedStars = freshParse;
+  return { ...freshParse };
 }
 
 /**
@@ -41,6 +60,7 @@ function getUserStarsFromStorage(): UserStars {
 function saveUserStarsToStorage(stars: UserStars): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stars));
+    cachedStars = stars;
   } catch (error) {
     console.warn(`Failed to save ${STORAGE_KEY} to localStorage:`, error);
   }
