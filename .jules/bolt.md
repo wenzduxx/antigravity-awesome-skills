@@ -1,0 +1,3 @@
+## 2025-04-29 - React Hook Storage Bottleneck
+**Learning:** `useSkillStars` repeatedly parsed `localStorage` synchronously. For lists with 100+ items, this caused serious main-thread blocking. A simple module-level variable to cache the parsed data was sufficient, but it required returning a shallow copy (`{ ...cachedStars }`) to avoid unexpected shared-state mutation bugs across different components referencing the hook.
+**Action:** Always watch out for blocking synchronous APIs like `localStorage.getItem()` combined with `JSON.parse` inside React hooks that might be invoked per-item in a long list. If caching in memory, ensure defensive copying prevents reference leaks.
