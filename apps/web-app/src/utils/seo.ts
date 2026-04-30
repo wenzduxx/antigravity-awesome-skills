@@ -231,12 +231,6 @@ export function setPageMeta(meta: SeoMeta): void {
   ensureMetaTag('robots', 'index, follow', 'name');
 }
 
-export function parseDateString(dateValue: string | undefined): number {
-  if (!dateValue) return 0;
-  const ts = Date.parse(dateValue);
-  return Number.isNaN(ts) ? 0 : ts;
-}
-
 export function selectTopSkills(skills: ReadonlyArray<Skill>, limit = DEFAULT_TOP_SKILL_COUNT): Skill[] {
   const maxLimit = Math.max(limit, 0);
 
@@ -247,7 +241,7 @@ export function selectTopSkills(skills: ReadonlyArray<Skill>, limit = DEFAULT_TO
   return [...skills]
     .map((skill, index) => {
       const stars = Number((skill as Skill & { stars?: number }).stars) || 0;
-      const dateWeight = parseDateString(skill.date_added);
+      const dateWeight = skill.date_added || '';
       return {
         skill,
         index,
@@ -261,12 +255,18 @@ export function selectTopSkills(skills: ReadonlyArray<Skill>, limit = DEFAULT_TO
       }
 
       if (a.dateWeight !== b.dateWeight) {
-        return b.dateWeight - a.dateWeight;
+        // ⚡ Bolt Performance Optimization:
+        // Using native string comparison operators (<, >) is significantly faster
+        // than localeCompare or Date.parse for ISO 8601 date strings.
+        return a.dateWeight < b.dateWeight ? 1 : -1;
       }
 
-      const nameCompare = a.skill.name.localeCompare(b.skill.name, undefined, { sensitivity: 'base' });
-      if (nameCompare !== 0) {
-        return nameCompare;
+      const na = a.skill.name.toLowerCase();
+      const nb = b.skill.name.toLowerCase();
+      if (na !== nb) {
+        // ⚡ Bolt Performance Optimization:
+        // Using lowercased string comparison avoids slow localeCompare overhead
+        return na < nb ? -1 : 1;
       }
 
       return a.index - b.index;

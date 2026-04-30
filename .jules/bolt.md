@@ -1,0 +1,3 @@
+## 2026-04-30 - Date Sorting and String Comparison Performance
+**Learning:** `String.prototype.localeCompare` is surprisingly slow in Node.js/browser environments compared to basic equality and inequality operators (`<`, `>`). `Date.parse()` is also slow when applied over large arrays multiple times. For standard ISO 8601 date strings (`YYYY-MM-DD`), basic string comparison is both faster and mathematically equivalent to sorting by timestamp.
+**Action:** When sorting skills by string fields like `date_added` or `name`, prefer basic operators (`a < b ? -1 : a > b ? 1 : 0`) over `localeCompare` for plain alphabetic sorting when strict locale rules aren't strictly required. When sorting by date, using the ISO string directly avoids date parsing overhead.

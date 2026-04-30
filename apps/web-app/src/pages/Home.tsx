@@ -106,9 +106,21 @@ export function Home(): React.ReactElement {
     if (sortBy === 'stars') {
       result = [...result].sort((a, b) => (stars[b.id] || 0) - (stars[a.id] || 0));
     } else if (sortBy === 'newest') {
-      result = [...result].sort((a, b) => (b.date_added || '').localeCompare(a.date_added || ''));
+      result = [...result].sort((a, b) => {
+        // ⚡ Bolt Performance Optimization:
+        // Using native string comparison for ISO 8601 date strings avoids localeCompare overhead
+        const da = b.date_added || '';
+        const db = a.date_added || '';
+        return da < db ? -1 : da > db ? 1 : 0;
+      });
     } else if (sortBy === 'az') {
-      result = [...result].sort((a, b) => a.name.localeCompare(b.name));
+      result = [...result].sort((a, b) => {
+        // ⚡ Bolt Performance Optimization:
+        // Using native string comparison for names avoids localeCompare overhead
+        const na = a.name.toLowerCase();
+        const nb = b.name.toLowerCase();
+        return na < nb ? -1 : na > nb ? 1 : 0;
+      });
     }
 
     return result;
