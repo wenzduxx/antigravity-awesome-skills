@@ -15,6 +15,7 @@ import {
   Star,
   Warning,
   WarningCircle,
+  X,
   type IconProps as PhosphorIconProps
 } from '@phosphor-icons/react';
 
@@ -33,7 +34,8 @@ type IconName =
   | 'alertTriangle'
   | 'loader'
   | 'book'
-  | 'star';
+  | 'star'
+  | 'close';
 
 type IconComponent = ComponentType<PhosphorIconProps>;
 
@@ -53,6 +55,7 @@ const ICONS: Record<IconName, IconComponent> = {
   loader: SpinnerGap,
   book: BookOpen,
   star: Star,
+  close: X,
 };
 
 export interface IconProps extends Omit<PhosphorIconProps, 'size' | 'weight'> {
