@@ -13,6 +13,27 @@ interface UseSkillStarsReturn {
   isSaving: boolean;
 }
 
+// ⚡ Bolt Performance Optimization:
+// Cache the parsed stars to prevent synchronous blocking I/O and JSON.parse
+// every time a VirtuosoGrid item mounts during scrolling.
+// Impact: Reduces localStorage reads from O(N) per mount to O(1) total.
+let cachedStars: UserStars | null = null;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY || e.key === LEGACY_STORAGE_KEY) {
+      cachedStars = null;
+    }
+  });
+}
+
+/**
+ * For testing purposes: clear the module-level cache
+ */
+export function clearSkillStarsCache(): void {
+  cachedStars = null;
+}
+
 /**
  * Safely parse localStorage data with error handling
  */
@@ -29,10 +50,13 @@ function parseStoredStars(storageKey: string): UserStars {
 }
 
 function getUserStarsFromStorage(): UserStars {
-  return {
+  if (cachedStars) return cachedStars;
+
+  cachedStars = {
     ...parseStoredStars(LEGACY_STORAGE_KEY),
     ...parseStoredStars(STORAGE_KEY),
   };
+  return cachedStars;
 }
 
 /**
@@ -41,6 +65,7 @@ function getUserStarsFromStorage(): UserStars {
 function saveUserStarsToStorage(stars: UserStars): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stars));
+    cachedStars = stars;
   } catch (error) {
     console.warn(`Failed to save ${STORAGE_KEY} to localStorage:`, error);
   }
