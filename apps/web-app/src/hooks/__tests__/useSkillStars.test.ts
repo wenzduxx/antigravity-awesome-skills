@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
-import { useSkillStars } from '../useSkillStars';
+import { useSkillStars, clearSkillStarsCache } from '../useSkillStars';
 
 const STORAGE_KEY = 'saved_skills';
 const LEGACY_STORAGE_KEY = 'user_stars';
@@ -8,6 +8,7 @@ const LEGACY_STORAGE_KEY = 'user_stars';
 describe('useSkillStars', () => {
   beforeEach(() => {
     localStorage.clear();
+    clearSkillStarsCache();
     vi.clearAllMocks();
   });
 
