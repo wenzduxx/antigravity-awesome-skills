@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { Skill, StarMap } from '../types';
 import { supabase } from '../lib/supabase';
 import { getSkillsIndexCandidateUrls } from '../utils/publicAssetUrls';
@@ -18,6 +18,7 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     const [stars, setStars] = useState<StarMap>({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const hasFetched = useRef(false);
 
     const fetchSkillsAndStars = useCallback(async (silent = false) => {
         if (!silent) setLoading(true);
@@ -106,7 +107,10 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        if (!hasFetched.current) {
+            hasFetched.current = true;
+            fetchSkillsAndStars();
+        }
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {
