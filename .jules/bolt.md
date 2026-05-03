@@ -1,0 +1,3 @@
+## 2024-05-03 - Avoid setting state synchronously inside useEffect
+**Learning:** In React, setting state synchronously inside a `useEffect` can cause cascading renders, which degrades performance. This was happening in `SkillContext.tsx` and `useSkillStars.ts`.
+**Action:** Instead of fetching data or computing derived state in an effect that causes a second render immediately after the first one, use refs to track initialization (like `hasFetched` for an initial data load) or adjust state directly during render (as recommended in the React docs for deriving state from props). This avoids the extra re-render and is better for performance.

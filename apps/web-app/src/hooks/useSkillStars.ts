@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 const STORAGE_KEY = 'saved_skills';
 const LEGACY_STORAGE_KEY = 'user_stars';
@@ -50,18 +50,27 @@ function saveUserStarsToStorage(stars: UserStars): void {
  * Hook to manage local skill saves in the browser.
  */
 export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn {
-  const [hasSaved, setHasSaved] = useState<boolean>(false);
-  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [hasSaved, setHasSaved] = useState<boolean>(() => {
+    if (!skillId) return false;
+    const userStars = getUserStarsFromStorage();
+    return !!userStars[skillId];
+  });
 
-  useEffect(() => {
+  // Use state but sync during render instead of effect to avoid cascading renders
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  const [prevSkillId, setPrevSkillId] = useState<string | undefined>(skillId);
+
+  if (skillId !== prevSkillId) {
+    setPrevSkillId(skillId);
     if (!skillId) {
       setHasSaved(false);
-      return;
+    } else {
+      const userStars = getUserStarsFromStorage();
+      setHasSaved(!!userStars[skillId]);
     }
+  }
 
-    const userStars = getUserStarsFromStorage();
-    setHasSaved(!!userStars[skillId]);
-  }, [skillId]);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
 
   /**
    * Save a skill locally in this browser without pretending to update shared metrics.
