@@ -34,37 +34,56 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
             let data: Skill[] | null = null;
             let lastError: Error | null = null;
 
-            for (const url of candidateUrls) {
-                try {
-                    const res = await fetch(url);
-                    if (!res.ok) {
-                        throw new Error(`Request failed (${res.status}) for ${url}`);
-                    }
-
-                    const rawBody = await res.text();
-                    let parsed: unknown;
-
+            // ⚡ Bolt: Parallelize independent network requests to eliminate network waterfall.
+            // Expected Impact: Reduces initial load time by the latency of the Supabase request.
+            const skillsPromise = (async () => {
+                for (const url of candidateUrls) {
                     try {
-                        parsed = JSON.parse(rawBody);
-                    } catch {
-                        const contentType = res.headers.get('content-type') || 'unknown content type';
-                        throw new Error(`Non-JSON response from ${url} (${contentType})`);
-                    }
+                        const res = await fetch(url);
+                        if (!res.ok) {
+                            throw new Error(`Request failed (${res.status}) for ${url}`);
+                        }
 
-                    if (!Array.isArray(parsed) || parsed.length === 0) {
-                        throw new Error(`Invalid or empty payload from ${url}`);
-                    }
+                        const rawBody = await res.text();
+                        let parsed: unknown;
 
-                    data = parsed as Skill[];
-                    break;
-                } catch (err) {
-                    lastError = err instanceof Error ? err : new Error(String(err));
+                        try {
+                            parsed = JSON.parse(rawBody);
+                        } catch {
+                            const contentType = res.headers.get('content-type') || 'unknown content type';
+                            throw new Error(`Non-JSON response from ${url} (${contentType})`);
+                        }
+
+                        if (!Array.isArray(parsed) || parsed.length === 0) {
+                            throw new Error(`Invalid or empty payload from ${url}`);
+                        }
+
+                        return parsed as Skill[];
+                    } catch (err) {
+                        lastError = err instanceof Error ? err : new Error(String(err));
+                    }
                 }
-            }
-
-            if (!Array.isArray(data)) {
                 throw lastError || new Error('Unable to load skills.json from any known source');
-            }
+            })();
+
+            const starsPromise = (async () => {
+                if (supabase) {
+                    const { data: starData, error } = await supabase
+                        .from('skill_stars')
+                        .select('skill_id, star_count');
+
+                    if (!error && starData) {
+                        const starMap: StarMap = {};
+                        starData.forEach((item: { skill_id: string; star_count: number }) => {
+                            starMap[item.skill_id] = item.star_count;
+                        });
+                        return starMap;
+                    }
+                }
+                return null;
+            })();
+
+            data = await skillsPromise;
 
             // Incremental loading: set first 50 skills immediately if not a silent refresh
             if (!silent && data.length > 50) {
@@ -74,19 +93,9 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 setSkills(data);
             }
 
-            // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
-
-                if (!error && starData) {
-                    const starMap: StarMap = {};
-                    starData.forEach((item: { skill_id: string; star_count: number }) => {
-                        starMap[item.skill_id] = item.star_count;
-                    });
-                    setStars(starMap);
-                }
+            const starMap = await starsPromise;
+            if (starMap) {
+                setStars(starMap);
             }
 
             // Finally set the full set of skills if we did incremental load
@@ -106,7 +115,10 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        // Run fetch in a microtask to avoid React warnings about sync setState in effects
+        queueMicrotask(() => {
+            void fetchSkillsAndStars();
+        });
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 const STORAGE_KEY = 'saved_skills';
 const LEGACY_STORAGE_KEY = 'user_stars';
@@ -50,18 +50,27 @@ function saveUserStarsToStorage(stars: UserStars): void {
  * Hook to manage local skill saves in the browser.
  */
 export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn {
-  const [hasSaved, setHasSaved] = useState<boolean>(false);
-  const [isSaving, setIsSaving] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (!skillId) {
-      setHasSaved(false);
-      return;
-    }
-
+  // Directly initialize state using a lazy initializer
+  const [hasSavedState, setHasSavedState] = useState<boolean>(() => {
+    if (!skillId) return false;
     const userStars = getUserStarsFromStorage();
-    setHasSaved(!!userStars[skillId]);
-  }, [skillId]);
+    return !!userStars[skillId];
+  });
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [prevSkillId, setPrevSkillId] = useState<string | undefined>(skillId);
+
+  // ⚡ Bolt: Derive state during render instead of useEffect
+  // Expected Impact: Eliminates an extra render cycle caused by synchronous setState in useEffect.
+  // This avoids cascading renders when skillId changes.
+  if (skillId !== prevSkillId) {
+    setPrevSkillId(skillId);
+    if (!skillId) {
+      setHasSavedState(false);
+    } else {
+      const userStars = getUserStarsFromStorage();
+      setHasSavedState(!!userStars[skillId]);
+    }
+  }
 
   /**
    * Save a skill locally in this browser without pretending to update shared metrics.
@@ -73,7 +82,7 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
     if (userStars[skillId]) return;
 
     setIsSaving(true);
-    setHasSaved(true);
+    setHasSavedState(true);
 
     try {
       const updatedStars = { ...userStars, [skillId]: true };
@@ -86,7 +95,7 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
   }, [skillId, isSaving]);
 
   return {
-    hasSaved,
+    hasSaved: hasSavedState,
     handleSaveClick,
     isSaving
   };
