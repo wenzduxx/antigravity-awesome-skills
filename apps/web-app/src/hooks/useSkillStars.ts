@@ -55,6 +55,7 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
 
   useEffect(() => {
     if (!skillId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHasSaved(false);
       return;
     }

@@ -106,7 +106,8 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        void fetchSkillsAndStars();
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {
