@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { Skill, StarMap } from '../types';
 import { supabase } from '../lib/supabase';
 import { getSkillsIndexCandidateUrls } from '../utils/publicAssetUrls';
@@ -18,6 +18,7 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     const [stars, setStars] = useState<StarMap>({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const initRef = useRef(false);
 
     const fetchSkillsAndStars = useCallback(async (silent = false) => {
         if (!silent) setLoading(true);
@@ -34,33 +35,55 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
             let data: Skill[] | null = null;
             let lastError: Error | null = null;
 
-            for (const url of candidateUrls) {
-                try {
-                    const res = await fetch(url);
-                    if (!res.ok) {
-                        throw new Error(`Request failed (${res.status}) for ${url}`);
-                    }
-
-                    const rawBody = await res.text();
-                    let parsed: unknown;
-
+            // Fetch skills index
+            const fetchSkillsPromise = async () => {
+                for (const url of candidateUrls) {
                     try {
-                        parsed = JSON.parse(rawBody);
-                    } catch {
-                        const contentType = res.headers.get('content-type') || 'unknown content type';
-                        throw new Error(`Non-JSON response from ${url} (${contentType})`);
-                    }
+                        const res = await fetch(url);
+                        if (!res.ok) {
+                            throw new Error(`Request failed (${res.status}) for ${url}`);
+                        }
 
-                    if (!Array.isArray(parsed) || parsed.length === 0) {
-                        throw new Error(`Invalid or empty payload from ${url}`);
-                    }
+                        const rawBody = await res.text();
+                        let parsed: unknown;
 
-                    data = parsed as Skill[];
-                    break;
-                } catch (err) {
-                    lastError = err instanceof Error ? err : new Error(String(err));
+                        try {
+                            parsed = JSON.parse(rawBody);
+                        } catch {
+                            const contentType = res.headers.get('content-type') || 'unknown content type';
+                            throw new Error(`Non-JSON response from ${url} (${contentType})`);
+                        }
+
+                        if (!Array.isArray(parsed) || parsed.length === 0) {
+                            throw new Error(`Invalid or empty payload from ${url}`);
+                        }
+
+                        return parsed as Skill[];
+                    } catch (err) {
+                        lastError = err instanceof Error ? err : new Error(String(err));
+                    }
                 }
-            }
+                return null;
+            };
+
+            // Fetch stars from Supabase if available
+            const fetchStarsPromise = async () => {
+                if (supabase) {
+                    const { data: starData, error } = await supabase
+                        .from('skill_stars')
+                        .select('skill_id, star_count');
+
+                    return { starData, error };
+                }
+                return { starData: null, error: null };
+            };
+
+            const [skillsData, starsResult] = await Promise.all([
+                fetchSkillsPromise(),
+                fetchStarsPromise()
+            ]);
+
+            data = skillsData;
 
             if (!Array.isArray(data)) {
                 throw lastError || new Error('Unable to load skills.json from any known source');
@@ -74,19 +97,13 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 setSkills(data);
             }
 
-            // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
-
-                if (!error && starData) {
-                    const starMap: StarMap = {};
-                    starData.forEach((item: { skill_id: string; star_count: number }) => {
-                        starMap[item.skill_id] = item.star_count;
-                    });
-                    setStars(starMap);
-                }
+            const { starData, error: starError } = starsResult;
+            if (!starError && starData) {
+                const starMap: StarMap = {};
+                starData.forEach((item: { skill_id: string; star_count: number }) => {
+                    starMap[item.skill_id] = item.star_count;
+                });
+                setStars(starMap);
             }
 
             // Finally set the full set of skills if we did incremental load
@@ -106,7 +123,13 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        const init = async () => {
+            if (!initRef.current) {
+                initRef.current = true;
+                await fetchSkillsAndStars();
+            }
+        };
+        void init();
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {

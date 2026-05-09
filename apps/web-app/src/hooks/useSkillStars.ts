@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 const STORAGE_KEY = 'saved_skills';
 const LEGACY_STORAGE_KEY = 'user_stars';
@@ -13,9 +13,6 @@ interface UseSkillStarsReturn {
   isSaving: boolean;
 }
 
-/**
- * Safely parse localStorage data with error handling
- */
 function parseStoredStars(storageKey: string): UserStars {
   try {
     const stored = localStorage.getItem(storageKey);
@@ -35,9 +32,6 @@ function getUserStarsFromStorage(): UserStars {
   };
 }
 
-/**
- * Safely save to localStorage with error handling
- */
 function saveUserStarsToStorage(stars: UserStars): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stars));
@@ -46,26 +40,29 @@ function saveUserStarsToStorage(stars: UserStars): void {
   }
 }
 
-/**
- * Hook to manage local skill saves in the browser.
- */
 export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn {
-  const [hasSaved, setHasSaved] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
-  useEffect(() => {
-    if (!skillId) {
-      setHasSaved(false);
-      return;
-    }
+  // Track the previous skillId to know when to derive state
+  const [prevSkillId, setPrevSkillId] = useState<string | undefined>(skillId);
 
+  const [hasSaved, setHasSaved] = useState<boolean>(() => {
+    if (!skillId) return false;
     const userStars = getUserStarsFromStorage();
-    setHasSaved(!!userStars[skillId]);
-  }, [skillId]);
+    return !!userStars[skillId];
+  });
 
-  /**
-   * Save a skill locally in this browser without pretending to update shared metrics.
-   */
+  // Derived state from props
+  if (skillId !== prevSkillId) {
+    setPrevSkillId(skillId);
+    if (!skillId) {
+        setHasSaved(false);
+    } else {
+        const userStars = getUserStarsFromStorage();
+        setHasSaved(!!userStars[skillId]);
+    }
+  }
+
   const handleSaveClick = useCallback(async () => {
     if (!skillId || isSaving) return;
 
@@ -73,6 +70,7 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
     if (userStars[skillId]) return;
 
     setIsSaving(true);
+    // Optimistically set to true
     setHasSaved(true);
 
     try {
@@ -80,6 +78,8 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
       saveUserStarsToStorage(updatedStars);
     } catch (error) {
       console.error('Failed to save skill locally:', error);
+      // Revert if saving fails
+      setHasSaved(false);
     } finally {
       setIsSaving(false);
     }
