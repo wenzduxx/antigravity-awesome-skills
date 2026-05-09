@@ -1,0 +1,3 @@
+## 2026-05-09 - Empty State Call-to-Actions
+**Learning:** Users can feel stuck when applying search or category filters that yield no results, especially if the feedback merely says "No skills found". An empty state without an immediate exit path degrades the experience.
+**Action:** Always provide an actionable "Clear filters" button in empty states that are triggered by user input (like search or filtering) to offer a one-click recovery path. Ensure the button has proper focus indicators (`focus-visible:ring-2 focus-visible:ring-slate-500`) to maintain keyboard accessibility, especially since default outlines are removed by Tailwind.
