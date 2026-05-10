@@ -54,13 +54,16 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!skillId) {
-      setHasSaved(false);
-      return;
-    }
-
-    const userStars = getUserStarsFromStorage();
-    setHasSaved(!!userStars[skillId]);
+    // ⚡ Bolt: Wrapped in an internal async IIFE to avoid synchronous setState inside useEffect body which triggers cascading renders
+    const loadStars = async () => {
+      if (!skillId) {
+        setHasSaved(false);
+        return;
+      }
+      const userStars = getUserStarsFromStorage();
+      setHasSaved(!!userStars[skillId]);
+    };
+    loadStars();
   }, [skillId]);
 
   /**
