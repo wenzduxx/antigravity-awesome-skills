@@ -23,6 +23,11 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
         if (!silent) setLoading(true);
         setError(null);
         try {
+            // ⚡ Bolt: Start Supabase query concurrently to prevent network waterfall
+            const starsPromise = supabase
+                ? supabase.from('skill_stars').select('skill_id, star_count')
+                : Promise.resolve({ data: null, error: null });
+
             // Fetch skills index
             const candidateUrls = getSkillsIndexCandidateUrls({
                 baseUrl: import.meta.env.BASE_URL,
@@ -75,18 +80,15 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
             }
 
             // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
+            // ⚡ Bolt: Await the concurrently started promise sequentially after core data is loaded
+            const { data: starData, error } = await starsPromise;
 
-                if (!error && starData) {
-                    const starMap: StarMap = {};
-                    starData.forEach((item: { skill_id: string; star_count: number }) => {
-                        starMap[item.skill_id] = item.star_count;
-                    });
-                    setStars(starMap);
-                }
+            if (!error && starData) {
+                const starMap: StarMap = {};
+                starData.forEach((item: { skill_id: string; star_count: number }) => {
+                    starMap[item.skill_id] = item.star_count;
+                });
+                setStars(starMap);
             }
 
             // Finally set the full set of skills if we did incremental load
@@ -106,7 +108,16 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        let isMounted = true;
+        const initFetch = async () => {
+            if (isMounted) {
+                await fetchSkillsAndStars();
+            }
+        };
+        initFetch();
+        return () => {
+            isMounted = false;
+        };
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {

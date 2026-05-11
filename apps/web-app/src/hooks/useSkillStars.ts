@@ -54,13 +54,25 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!skillId) {
-      setHasSaved(false);
-      return;
-    }
+    let isMounted = true;
 
-    const userStars = getUserStarsFromStorage();
-    setHasSaved(!!userStars[skillId]);
+    const initSaveState = async () => {
+      if (!isMounted) return;
+
+      if (!skillId) {
+        setHasSaved(false);
+        return;
+      }
+
+      const userStars = getUserStarsFromStorage();
+      setHasSaved(!!userStars[skillId]);
+    };
+
+    initSaveState();
+
+    return () => {
+      isMounted = false;
+    };
   }, [skillId]);
 
   /**
