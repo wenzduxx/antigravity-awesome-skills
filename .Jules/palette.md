@@ -1,0 +1,3 @@
+## 2026-05-12 - Component Backgrounds Masking Focus Styles
+**Learning:** Global CSS focus styles (like `*:focus-visible`) often have poor contrast or get completely masked when elements have custom component backgrounds (like `bg-amber-50` or `dark:bg-slate-800`).
+**Action:** Always add explicit `focus-visible` Tailwind classes (e.g., `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 dark:focus-visible:ring-amber-400 dark:focus-visible:ring-offset-slate-900`) to interactive elements like buttons to guarantee an accessible and clearly visible focus state.
