@@ -1,0 +1,3 @@
+## 2025-05-11 - Eliminate Network Waterfall in SkillContext
+**Learning:** React context data providers can inadvertently cause rendering bottlenecks if independent network requests (like a JSON payload and Supabase queries) are awaited sequentially. `Promise.all` is a common fix, but it blocks incremental rendering (which relies on rendering first chunks of data while secondary fetches finish).
+**Action:** When fetching independent datasets where one is needed for immediate partial rendering, start promises concurrently but await them sequentially to avoid waterfalls while preserving incremental loads.
