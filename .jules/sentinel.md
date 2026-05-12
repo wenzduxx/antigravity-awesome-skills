@@ -1,0 +1,4 @@
+## 2025-05-12 - Reverse Tabnabbing in React Frontend
+**Vulnerability:** External links (`target="_blank"`) in `App.tsx` and `Home.tsx` were missing the `rel="noopener noreferrer"` attribute, exposing users to Reverse Tabnabbing where the newly opened tab can manipulate the `window.opener` object to hijack the original tab.
+**Learning:** React components containing external anchor tags must actively defend against Reverse Tabnabbing. Modern browsers have mitigations, but for broad compatibility and defense in depth, it is critical to explicitly set the `rel` attribute.
+**Prevention:** Always add `rel="noopener noreferrer"` whenever using `target="_blank"` on external links to securely sever the connection to the `window.opener` object.
