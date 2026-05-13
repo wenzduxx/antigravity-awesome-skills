@@ -23,6 +23,11 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
         if (!silent) setLoading(true);
         setError(null);
         try {
+            // Start fetching stars concurrently (Supabase PostgrestBuilder is lazy, so we chain .then() to execute immediately)
+            const starsPromise = supabase
+                ? supabase.from('skill_stars').select('skill_id, star_count').then(res => res)
+                : Promise.resolve({ data: null, error: null });
+
             // Fetch skills index
             const candidateUrls = getSkillsIndexCandidateUrls({
                 baseUrl: import.meta.env.BASE_URL,
@@ -76,9 +81,7 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
 
             // Fetch stars from Supabase if available
             if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
+                const { data: starData, error } = await starsPromise;
 
                 if (!error && starData) {
                     const starMap: StarMap = {};
