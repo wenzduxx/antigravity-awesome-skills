@@ -1,0 +1,3 @@
+## 2025-01-20 - Concurrent Supabase Query Execution
+**Learning:** Supabase's JS client uses a lazy `PostgrestBuilder` for queries. If you want a query to execute immediately to avoid network waterfalls (e.g., alongside another fetch request), just calling the Supabase query function isn't enough as it won't actually trigger the network request.
+**Action:** Chain `.then(res => res)` to force the query to execute concurrently without having to await or block on it. This enables true concurrent fetching to eliminate sequential load delays.

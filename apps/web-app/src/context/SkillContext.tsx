@@ -23,6 +23,12 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
         if (!silent) setLoading(true);
         setError(null);
         try {
+            // Initiate Supabase query immediately and concurrently
+            // Must use .then() to force the lazy PostgrestBuilder to execute now
+            const starsPromise = supabase
+                ? supabase.from('skill_stars').select('skill_id, star_count').then(res => res)
+                : Promise.resolve(null);
+
             // Fetch skills index
             const candidateUrls = getSkillsIndexCandidateUrls({
                 baseUrl: import.meta.env.BASE_URL,
@@ -74,19 +80,14 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 setSkills(data);
             }
 
-            // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
-
-                if (!error && starData) {
-                    const starMap: StarMap = {};
-                    starData.forEach((item: { skill_id: string; star_count: number }) => {
-                        starMap[item.skill_id] = item.star_count;
-                    });
-                    setStars(starMap);
-                }
+            // Await the pre-started Supabase query
+            const starsResponse = await starsPromise;
+            if (starsResponse && !starsResponse.error && starsResponse.data) {
+                const starMap: StarMap = {};
+                starsResponse.data.forEach((item: { skill_id: string; star_count: number }) => {
+                    starMap[item.skill_id] = item.star_count;
+                });
+                setStars(starMap);
             }
 
             // Finally set the full set of skills if we did incremental load
