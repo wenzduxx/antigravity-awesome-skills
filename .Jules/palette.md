@@ -1,0 +1,3 @@
+## 2024-03-21 - Custom Backgrounds Mask Global Focus Outlines
+**Learning:** In this application, a global CSS rule (`*:focus-visible`) defines focus outlines, but elements with custom backgrounds, gradients, or complex borders (like `SkillCard.tsx`) often mask or conflict with these global styles, leading to poor keyboard accessibility contrast.
+**Action:** Always verify focus visibility on custom components and explicitly add Tailwind utility classes (e.g., `focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`) to interactive elements like buttons and links to ensure a highly visible, accessible focus state.
