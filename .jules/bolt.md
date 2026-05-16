@@ -1,0 +1,3 @@
+## 2024-05-18 - Supabase PostgrestBuilder Laziness
+**Learning:** Supabase JavaScript client queries return a lazy `PostgrestBuilder` object, not a native Promise. When trying to start a query concurrently before awaiting it later (e.g., to fetch external API data and database data in parallel), simply calling the query builder without `await` does not actually execute the network request.
+**Action:** To force a concurrent Supabase query to execute immediately without `await` or `Promise.all()`, you must explicitly chain `.then()` onto the query (e.g., `supabase.from('table').select().then(res => res)`). Ensure the variable holding the promise is typed properly if TypeScript errors occur.
