@@ -1,0 +1,4 @@
+## 2025-02-28 - Explicit `noopener` Required for External Links to Prevent Reverse Tabnabbing
+**Vulnerability:** External links using `target="_blank"` with only `rel="noreferrer"` were found. While modern browsers (Chrome 88+, Firefox 79+, Safari 12.1+) imply `noopener` when `target="_blank"` is used, explicit `noopener` ensures protection against Reverse Tabnabbing (where the newly opened tab can manipulate the original tab via `window.opener`) across all environments and legacy browsers, and fulfills the security standard expected.
+**Learning:** We cannot rely solely on the browser's implicit `noopener` or the presence of `noreferrer` to guarantee security. Security best practice requires being explicit: `rel="noopener noreferrer"`.
+**Prevention:** Always explicitly use `rel="noopener noreferrer"` whenever `target="_blank"` is used on `<a>` tags pointing to external URLs.
