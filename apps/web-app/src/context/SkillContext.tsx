@@ -23,6 +23,17 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
         if (!silent) setLoading(true);
         setError(null);
         try {
+            // Fetch stars from Supabase concurrently if available
+            // We initiate the network request early to avoid waterfall
+            // Supabase builder is lazy, so we must use .then() to execute it immediately
+            let starsPromise: PromiseLike<{ data: { skill_id: string; star_count: number }[] | null; error: unknown }> | null = null;
+            if (supabase) {
+                starsPromise = supabase
+                    .from('skill_stars')
+                    .select('skill_id, star_count')
+                    .then(res => res as unknown as { data: { skill_id: string; star_count: number }[] | null; error: unknown });
+            }
+
             // Fetch skills index
             const candidateUrls = getSkillsIndexCandidateUrls({
                 baseUrl: import.meta.env.BASE_URL,
@@ -74,11 +85,9 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 setSkills(data);
             }
 
-            // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
+            // Resolve stars from Supabase if available
+            if (starsPromise) {
+                const { data: starData, error } = await starsPromise;
 
                 if (!error && starData) {
                     const starMap: StarMap = {};
@@ -106,7 +115,14 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        let isMounted = true;
+        const init = async () => {
+            if (isMounted) await fetchSkillsAndStars();
+        };
+        init();
+        return () => {
+            isMounted = false;
+        };
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {
