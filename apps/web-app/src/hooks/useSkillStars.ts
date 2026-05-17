@@ -54,13 +54,28 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!skillId) {
-      setHasSaved(false);
-      return;
-    }
+    let isMounted = true;
 
-    const userStars = getUserStarsFromStorage();
-    setHasSaved(!!userStars[skillId]);
+    const init = async () => {
+      if (!isMounted) return;
+
+      if (!skillId) {
+        setHasSaved(false);
+        return;
+      }
+
+      const userStars = getUserStarsFromStorage();
+      if (isMounted) {
+        setHasSaved(!!userStars[skillId]);
+      }
+    };
+
+    // Using void prevents dangling promises and satisfies TS
+    void init();
+
+    return () => {
+      isMounted = false;
+    };
   }, [skillId]);
 
   /**
