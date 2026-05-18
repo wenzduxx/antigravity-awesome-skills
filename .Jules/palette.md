@@ -1,0 +1,3 @@
+## 2024-05-18 - Global CSS focus styles masked on custom backgrounds
+**Learning:** Global CSS focus styles (like `*:focus-visible`) often have poor contrast or get masked on custom component backgrounds (like `SkillCard` and `SkillStarButton`). Tailwind CSS also removes default browser focus outlines.
+**Action:** Always add explicit `focus-visible` Tailwind classes (e.g., `focus-visible:ring-2 focus-visible:ring-offset-2`) to interactive elements like buttons and links to guarantee accessible focus states.
