@@ -1,0 +1,4 @@
+## 2024-05-19 - Prevent Reverse Tabnabbing
+**Vulnerability:** External links using `target="_blank"` without `rel="noopener"` (or `noreferrer`) can allow the newly opened page to access the `window.opener` object, potentially leading to a Reverse Tabnabbing vulnerability where the new page could change the `window.opener.location` to a malicious site.
+**Learning:** Found several external links in the React frontend (`apps/web-app/src/App.tsx` and `apps/web-app/src/pages/Home.tsx`) using `target="_blank"` with only `rel="noreferrer"`. While modern browsers often imply `noopener` when `target="_blank"` is used, explicitly adding `noopener` ensures protection across all browsers and is a recognized security best practice.
+**Prevention:** Always use explicitly `rel="noopener noreferrer"` when creating external links with `target="_blank"` in React code.

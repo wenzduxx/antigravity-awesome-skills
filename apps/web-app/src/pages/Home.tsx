@@ -178,18 +178,20 @@ export function Home(): React.ReactElement {
             >
               {commandCopied ? 'Copied install command' : 'Copy install command'}
             </button>
+            {/* Security: Prevent reverse tabnabbing via noopener when opening in new tab */}
             <a
               href={installLink}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-lg border border-slate-400/80 bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_20px_-16px_rgba(15,23,42,0.7)] transition-colors hover:border-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               Install with npm
             </a>
+            {/* Security: Prevent reverse tabnabbing via noopener when opening in new tab */}
             <a
               href={docsLink}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-lg border border-slate-400/80 bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_20px_-16px_rgba(15,23,42,0.7)] transition-colors hover:border-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               Read getting started docs
@@ -365,26 +367,29 @@ export function Home(): React.ReactElement {
             ))}
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
+            {/* Security: Prevent reverse tabnabbing via noopener when opening in new tab */}
             <a
               href="https://github.com/sickn33/antigravity-awesome-skills/blob/main/docs/users/skills-vs-mcp-tools.md"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Read skills vs MCP/tools
             </a>
+            {/* Security: Prevent reverse tabnabbing via noopener when opening in new tab */}
             <a
               href="https://github.com/sickn33/antigravity-awesome-skills/blob/main/docs/users/bundles.md"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Browse bundles
             </a>
+            {/* Security: Prevent reverse tabnabbing via noopener when opening in new tab */}
             <a
               href="https://github.com/sickn33/antigravity-awesome-skills/blob/main/docs/users/workflows.md"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Explore workflows
@@ -401,11 +406,12 @@ export function Home(): React.ReactElement {
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {integrationGuides.map((guide) => (
+              /* Security: Prevent reverse tabnabbing via noopener when opening in new tab */
               <a
                 key={guide.name}
                 href={guide.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 transition-colors hover:border-slate-400 dark:border-slate-800 dark:from-slate-900 dark:to-slate-950 dark:hover:border-slate-600"
               >
                 <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{guide.name}</h3>
@@ -433,10 +439,11 @@ export function Home(): React.ReactElement {
               </article>
             ))}
           </div>
+          {/* Security: Prevent reverse tabnabbing via noopener when opening in new tab */}
           <a
             href="https://github.com/sickn33/antigravity-awesome-skills/blob/main/docs/users/faq.md"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="mt-5 inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Read the full FAQ
