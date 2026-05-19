@@ -25,10 +25,11 @@ function App(): React.ReactElement {
             </Link>
 
             <nav className="flex items-center">
+              {/* Security: Prevent reverse tabnabbing via noopener when opening in new tab */}
               <a
                 href="https://github.com/sickn33/antigravity-awesome-skills"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--stroke-subtle)] bg-[var(--surface-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] shadow-[var(--shadow-soft)] transition-all duration-[var(--motion-fast)] ease-[var(--motion-ease)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] hover:shadow-[var(--shadow-medium)]"
               >
                 <Icon name="github" size={18} weight="duotone" className="opacity-85" />
