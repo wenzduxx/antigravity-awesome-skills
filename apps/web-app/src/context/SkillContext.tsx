@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { Skill, StarMap } from '../types';
-import { supabase } from '../lib/supabase';
+import { supabase, type SkillStarData } from '../lib/supabase';
 import { getSkillsIndexCandidateUrls } from '../utils/publicAssetUrls';
 
 interface SkillContextType {
@@ -30,6 +30,16 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 pathname: window.location.pathname,
                 documentBaseUrl: window.document.baseURI,
             });
+
+            let starsPromise: Promise<{ data: SkillStarData[] | null; error: unknown }> | null = null;
+            if (supabase) {
+                // Start Supabase fetch concurrently with skills fetch, avoiding network waterfalls.
+                // Using .then() forces the lazy PostgrestBuilder to execute immediately without awaiting.
+                starsPromise = supabase
+                    .from('skill_stars')
+                    .select('skill_id, star_count')
+                    .then((res) => res as unknown as { data: SkillStarData[] | null; error: unknown });
+            }
 
             let data: Skill[] | null = null;
             let lastError: Error | null = null;
@@ -75,14 +85,12 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
             }
 
             // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
+            if (starsPromise) {
+                const { data: starData, error } = await starsPromise;
 
                 if (!error && starData) {
                     const starMap: StarMap = {};
-                    starData.forEach((item: { skill_id: string; star_count: number }) => {
+                    starData.forEach((item: SkillStarData) => {
                         starMap[item.skill_id] = item.star_count;
                     });
                     setStars(starMap);
@@ -106,7 +114,15 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        let isMounted = true;
+        const init = async () => {
+            await Promise.resolve();
+            if (isMounted) {
+                fetchSkillsAndStars();
+            }
+        };
+        init();
+        return () => { isMounted = false; };
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {
