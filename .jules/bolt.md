@@ -1,0 +1,3 @@
+## 2024-05-19 - Concurrent Data Fetching with Supabase
+**Learning:** Supabase's JS client uses a lazy `PostgrestBuilder`. To force a concurrent Supabase query to execute immediately without `await` or `Promise.all` alongside another data fetch, you must chain `.then()` (e.g., `.then(res => res)`) to initiate the request early, avoiding network waterfalls.
+**Action:** Always wrap independent data fetching requirements (e.g. static files + Supabase queries) to start concurrently. Chain `.then()` onto Supabase queries to start them simultaneously and eliminate sequential execution bottlenecks. Ensure the `.then()` chain returns a fully typed object to satisfy strict TypeScript and ESLint configurations.
