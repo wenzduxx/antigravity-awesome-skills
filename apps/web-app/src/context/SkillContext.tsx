@@ -23,6 +23,14 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
         if (!silent) setLoading(true);
         setError(null);
         try {
+            // Start Supabase query concurrently to prevent network waterfall
+            const starsPromise = supabase
+                ? supabase
+                    .from('skill_stars')
+                    .select('skill_id, star_count')
+                    .then(res => res as { data: { skill_id: string; star_count: number }[] | null; error: unknown })
+                : Promise.resolve({ data: null, error: null });
+
             // Fetch skills index
             const candidateUrls = getSkillsIndexCandidateUrls({
                 baseUrl: import.meta.env.BASE_URL,
@@ -74,19 +82,15 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 setSkills(data);
             }
 
-            // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
+            // Wait for concurrent stars fetch
+            const { data: starData, error } = await starsPromise;
 
-                if (!error && starData) {
-                    const starMap: StarMap = {};
-                    starData.forEach((item: { skill_id: string; star_count: number }) => {
-                        starMap[item.skill_id] = item.star_count;
-                    });
-                    setStars(starMap);
-                }
+            if (!error && starData) {
+                const starMap: StarMap = {};
+                starData.forEach((item: { skill_id: string; star_count: number }) => {
+                    starMap[item.skill_id] = item.star_count;
+                });
+                setStars(starMap);
             }
 
             // Finally set the full set of skills if we did incremental load
@@ -106,6 +110,7 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchSkillsAndStars();
     }, [fetchSkillsAndStars]);
 
