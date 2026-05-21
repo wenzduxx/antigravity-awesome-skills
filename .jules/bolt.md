@@ -1,0 +1,3 @@
+## 2025-02-17 - React Hook Async Timing Issues
+**Learning:** Changing a synchronous state update to an asynchronous microtask (by using `await Promise.resolve()`) within a `useEffect` alters the timing behavior of components. This will cause related `@testing-library/react` hook tests (like `renderHook`) that assert synchronous state updates to fail unless they are wrapped in an `await waitFor(() => ...)` or an `await act(...)` block.
+**Action:** When updating a `useEffect` to use an asynchronous microtask pattern to resolve a linter issue (such as `react-hooks/set-state-in-effect`), always check and update the corresponding component tests to safely await the state changes.
