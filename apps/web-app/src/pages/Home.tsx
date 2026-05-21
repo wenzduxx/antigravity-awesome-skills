@@ -261,6 +261,16 @@ export function Home(): React.ReactElement {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
+              {search.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full text-slate-400 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-1 dark:text-slate-500 dark:hover:text-slate-300 dark:focus-visible:ring-offset-slate-900"
+                >
+                  <Icon name="xCircle" size={16} weight="fill" className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">

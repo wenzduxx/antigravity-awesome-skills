@@ -1,0 +1,1 @@
+cat apps/web-app/src/pages/Home.tsx | sed 's/onClick={() => setSearch('\'''\''/type="button"\n                  onClick={() => setSearch('\'''\''/' > temp.tsx && mv temp.tsx apps/web-app/src/pages/Home.tsx
