@@ -1,0 +1,3 @@
+## 2024-05-22 - Tailwind Implicit Focus Masking
+**Learning:** Tailwind CSS often removes default browser focus outlines. When components have complex backgrounds or borders (like `SkillCard` and `SkillStarButton`), global or implicit focus styles are often invisible or have poor contrast.
+**Action:** Always add explicit `focus-visible` utility classes (e.g., `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`) with appropriate colors (including dark mode variants) to interactive elements (buttons, links) to guarantee accessible keyboard focus states. Include `aria-pressed` on toggle buttons.
