@@ -23,6 +23,18 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
         if (!silent) setLoading(true);
         setError(null);
         try {
+            // Start Supabase query concurrently to avoid network waterfalls.
+            // Supabase's query builder is lazy, so we must chain .then() to force immediate execution.
+            type StarDataResponse = { data: { skill_id: string; star_count: number }[] | null, error: unknown };
+            let starsPromise: PromiseLike<StarDataResponse> | null = null;
+            if (supabase) {
+                starsPromise = supabase
+                    .from('skill_stars')
+                    .select('skill_id, star_count')
+                    .then((res) => res as StarDataResponse)
+                    .catch(err => ({ error: err, data: null }));
+            }
+
             // Fetch skills index
             const candidateUrls = getSkillsIndexCandidateUrls({
                 baseUrl: import.meta.env.BASE_URL,
@@ -75,14 +87,12 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
             }
 
             // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
+            if (starsPromise) {
+                const { data: starData, error } = await starsPromise;
 
                 if (!error && starData) {
                     const starMap: StarMap = {};
-                    starData.forEach((item: { skill_id: string; star_count: number }) => {
+                    starData.forEach(item => {
                         starMap[item.skill_id] = item.star_count;
                     });
                     setStars(starMap);
