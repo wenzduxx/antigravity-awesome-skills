@@ -54,13 +54,17 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!skillId) {
-      setHasSaved(false);
-      return;
-    }
+    const updateState = async () => {
+      await Promise.resolve(); // Break synchronous render cycle
+      if (!skillId) {
+        setHasSaved(false);
+        return;
+      }
 
-    const userStars = getUserStarsFromStorage();
-    setHasSaved(!!userStars[skillId]);
+      const userStars = getUserStarsFromStorage();
+      setHasSaved(!!userStars[skillId]);
+    };
+    void updateState();
   }, [skillId]);
 
   /**
@@ -79,7 +83,7 @@ export function useSkillStars(skillId: string | undefined): UseSkillStarsReturn 
       const updatedStars = { ...userStars, [skillId]: true };
       saveUserStarsToStorage(updatedStars);
     } catch (error) {
-      console.error('Failed to save skill locally:', error);
+      console.warn('Failed to save skill locally:', error);
     } finally {
       setIsSaving(false);
     }
