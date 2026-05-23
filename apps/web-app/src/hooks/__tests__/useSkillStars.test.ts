@@ -45,17 +45,19 @@ describe('useSkillStars', () => {
       });
     });
 
-    it('should handle corrupted localStorage gracefully', () => {
+    it('should handle corrupted localStorage gracefully', async () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       localStorage.setItem(STORAGE_KEY, 'invalid-json');
 
       const { result } = renderHook(() => useSkillStars('test-skill'));
 
+      await waitFor(() => {
+        expect(consoleSpy).toHaveBeenCalledWith(
+          `Failed to parse ${STORAGE_KEY} from localStorage:`,
+          expect.any(Error)
+        );
+      });
       expect(result.current.hasSaved).toBe(false);
-      expect(consoleSpy).toHaveBeenCalledWith(
-        `Failed to parse ${STORAGE_KEY} from localStorage:`,
-        expect.any(Error)
-      );
 
       consoleSpy.mockRestore();
     });
@@ -131,21 +133,31 @@ describe('useSkillStars', () => {
     it('should handle setItem errors gracefully', async () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      localStorage.setItem = vi.fn(() => {
-        throw new Error('Storage quota exceeded');
+      localStorage.setItem = vi.fn((key, value) => {
+        if (key === STORAGE_KEY && value.includes('error-skill')) {
+          throw new Error('Storage quota exceeded');
+        }
       });
 
       const { result } = renderHook(() => useSkillStars('error-skill'));
+
+      await waitFor(() => {
+        expect(result.current.hasSaved).toBe(false);
+      });
 
       await act(async () => {
         await result.current.handleSaveClick();
       });
 
-      expect(result.current.hasSaved).toBe(true);
-      expect(consoleSpy).toHaveBeenCalledWith(
-        `Failed to save ${STORAGE_KEY} to localStorage:`,
-        expect.any(Error)
-      );
+      await waitFor(() => {
+        expect(result.current.hasSaved).toBe(true);
+      });
+      await waitFor(() => {
+        expect(consoleSpy).toHaveBeenCalledWith(
+          `Failed to save ${STORAGE_KEY} to localStorage:`,
+          expect.any(Error)
+        );
+      });
 
       consoleSpy.mockRestore();
     });
