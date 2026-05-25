@@ -1,0 +1,3 @@
+## 2024-05-25 - Explicit Focus Indicators
+**Learning:** The default global focus outline is insufficient or conflicts with components that have complex gradient backgrounds or specific brand coloring (like the amber colored "Save" star button). Relying solely on the global CSS reset often leads to poor contrast or invisible keyboard focus states on these interactive elements.
+**Action:** Always verify keyboard focus visibility for newly added interactive elements, especially those with custom non-standard backgrounds or accent colors. Explicitly add `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2` along with appropriate ring colors (including dark mode variants) to ensure an accessible, high-contrast focus state.
