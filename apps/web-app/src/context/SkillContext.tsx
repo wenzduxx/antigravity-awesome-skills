@@ -23,6 +23,16 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
         if (!silent) setLoading(true);
         setError(null);
         try {
+            // Start Supabase query concurrently to prevent network waterfall
+            let starsPromise: PromiseLike<{ data: { skill_id: string; star_count: number }[] | null; error: Error | null }> | null = null;
+            if (supabase) {
+                starsPromise = supabase
+                    .from('skill_stars')
+                    .select('skill_id, star_count')
+                    .then(res => res as { data: { skill_id: string; star_count: number }[] | null; error: Error | null })
+                    .catch((err: Error) => ({ error: err, data: null }));
+            }
+
             // Fetch skills index
             const candidateUrls = getSkillsIndexCandidateUrls({
                 baseUrl: import.meta.env.BASE_URL,
@@ -75,10 +85,8 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
             }
 
             // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
+            if (starsPromise) {
+                const { data: starData, error } = await starsPromise;
 
                 if (!error && starData) {
                     const starMap: StarMap = {};
@@ -106,7 +114,11 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        const init = async () => {
+            await Promise.resolve();
+            void fetchSkillsAndStars();
+        };
+        void init();
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {
