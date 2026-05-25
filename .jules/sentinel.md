@@ -1,0 +1,4 @@
+## 2026-05-25 - XSS Vulnerability in JSON-LD Tags
+**Vulnerability:** Found an XSS vulnerability in `apps/web-app/src/utils/seo.ts` where unescaped user-controlled content injected into a `<script type="application/ld+json">` tag could lead to arbitrary JavaScript execution. `JSON.stringify` does not escape `<` characters, so an attacker could inject `</script><script>alert(1)</script>` inside JSON payload.
+**Learning:** Browsers terminate `<script>` blocks at the first `</script>` sequence encountered, even if it is inside a JSON string. The JSON parse context doesn't protect against the HTML parse context. Serializing JSON directly into script tags without escaping HTML control characters creates an XSS vulnerability.
+**Prevention:** Always escape `<` characters (e.g., using `.replace(/</g, '\\u003c')`) when serializing JSON data for inclusion inside an HTML `<script>` block.
