@@ -167,7 +167,8 @@ function resolveJsonLdValue(value: SeoJsonLdValue, canonicalUrl: string): Array<
 }
 
 function ensureJsonLdTag(rawJsonLd: Record<string, unknown>): void {
-  const serialized = JSON.stringify(rawJsonLd);
+  // SECURITY: CWE-79 — Escape HTML characters in JSON-LD to prevent XSS
+  const serialized = JSON.stringify(rawJsonLd).replace(/</g, '\\u003c');
   const tag = document.createElement('script');
   tag.type = 'application/ld+json';
   tag.setAttribute('data-seo-jsonld', 'true');
