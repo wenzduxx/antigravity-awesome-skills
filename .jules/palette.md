@@ -1,0 +1,3 @@
+## 2024-05-27 - Explicit Focus Styles on Interactive Elements
+**Learning:** Global CSS focus styles often have poor contrast on varied component backgrounds, leading to accessibility failures for keyboard users. Furthermore, stateful toggle buttons lack semantic meaning for screen readers without `aria-pressed`.
+**Action:** Always apply explicit Tailwind `focus-visible` classes (e.g., `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`) with component-specific colors (and dark mode variants) to all interactive elements, and add `aria-pressed` to all toggle-like buttons.
