@@ -31,6 +31,15 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 documentBaseUrl: window.document.baseURI,
             });
 
+            // Start the Supabase stars fetch concurrently, forcing eager execution
+            // Supabase uses a lazy PostgrestBuilder, so we must chain .then().catch() to force execution
+            // Store as PromiseLike to satisfy TypeScript
+            const starsPromise: PromiseLike<{ data: unknown; error: unknown }> = supabase
+                ? Promise.resolve(supabase.from('skill_stars').select('skill_id, star_count'))
+                    .then((res) => res)
+                    .catch((err: unknown) => ({ error: err, data: null }))
+                : Promise.resolve({ data: null, error: null });
+
             let data: Skill[] | null = null;
             let lastError: Error | null = null;
 
@@ -74,19 +83,14 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 setSkills(data);
             }
 
-            // Fetch stars from Supabase if available
-            if (supabase) {
-                const { data: starData, error } = await supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count');
-
-                if (!error && starData) {
-                    const starMap: StarMap = {};
-                    starData.forEach((item: { skill_id: string; star_count: number }) => {
-                        starMap[item.skill_id] = item.star_count;
-                    });
-                    setStars(starMap);
-                }
+            // Await the concurrently fetched stars
+            const starsResult = await starsPromise;
+            if (starsResult && !starsResult.error && Array.isArray(starsResult.data)) {
+                const starMap: StarMap = {};
+                starsResult.data.forEach((item: { skill_id: string; star_count: number }) => {
+                    starMap[item.skill_id] = item.star_count;
+                });
+                setStars(starMap);
             }
 
             // Finally set the full set of skills if we did incremental load
@@ -106,7 +110,11 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
-        fetchSkillsAndStars();
+        const init = async () => {
+            await Promise.resolve();
+            await fetchSkillsAndStars();
+        };
+        void init();
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {
