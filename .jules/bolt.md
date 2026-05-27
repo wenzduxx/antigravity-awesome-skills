@@ -1,0 +1,3 @@
+## 2024-03-24 - Optimizing React Data Fetching with Concurrent Initializations
+**Learning:** Sequential network requests in React component/context data fetching (like fetching local JSON config before starting remote Supabase queries) create unnecessary network waterfalls that delay rendering. Furthermore, when dealing with lazy query builders like Supabase `PostgrestBuilder`, simply dropping `await` is not enough to start the request; chaining `.then(res => res as any).catch(err => ({ error: err, data: null }))` forces immediate execution.
+**Action:** Initiate independent network fetches concurrently at the top of data fetching functions and store their promises, before sequential awaiting. Ensure any lazy builders are forcefully executed when storing the promise.
